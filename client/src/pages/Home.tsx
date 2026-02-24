@@ -1,11 +1,14 @@
+import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ChevronRight, Download, BookOpen, Zap, Cpu, GraduationCap } from "lucide-react";
+import { ChevronRight, Download, BookOpen, Zap, Cpu, GraduationCap, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
+import { getLoginUrl } from "@/const";
 
 export default function Home() {
+  const { user, logout, isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState("1eso");
 
   const practicesData = {
@@ -55,9 +58,30 @@ export default function Home() {
               <p className="text-xs text-slate-600">Pràctiques ESO</p>
             </div>
           </div>
-          <nav className="hidden md:flex gap-8">
+          <nav className="hidden md:flex gap-8 items-center">
             <a href="#courses" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Cursos</a>
             <a href="#resources" className="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Recursos</a>
+            {isAuthenticated ? (
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-slate-600">{user?.name || user?.email}</span>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => logout()}
+                  className="flex items-center gap-2"
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sortir
+                </Button>
+              </div>
+            ) : (
+              <Button 
+                size="sm"
+                onClick={() => window.location.href = getLoginUrl()}
+              >
+                Iniciar Sessió
+              </Button>
+            )}
           </nav>
         </div>
       </header>
@@ -148,11 +172,11 @@ export default function Home() {
                     <CardContent>
                       <p className="text-slate-600 mb-4">{block.desc}</p>
                       <Link href={key === "1eso" ? "/1eso" : "#"}>
-                      <Button variant="ghost" className="w-full justify-between">
-                        Veure detalls
-                        <ChevronRight className="w-4 h-4" />
-                      </Button>
-                    </Link>
+                        <Button variant="ghost" className="w-full justify-between">
+                          Veure detalls
+                          <ChevronRight className="w-4 h-4" />
+                        </Button>
+                      </Link>
                     </CardContent>
                   </Card>
                 ))}
